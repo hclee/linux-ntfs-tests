@@ -7,7 +7,8 @@
 # Environment: FSTESTS (an xfstests tree built with fstests/patches
 # applied), FSTESTS_TESTS (the tests to run, default "generic/816
 # generic/817 generic/818"), FSTESTS_SECTIONS (section:cluster-size pairs),
-# and FSTESTS_ALLOW_NOTRUN (1 to report unsupported tests as SKIP).
+# FSTESTS_ALLOW_NOTRUN (1 to report unsupported tests as SKIP), and
+# FSTESTS_REPEAT (run the tests this many times, default 1).
 # The directory of NTFSCK (ntfsprogs-plus's sbin)
 # goes first in PATH: fstests runs mkfs.ntfs and fsck.ntfs from PATH, and
 # ntfs-3g's mkfs.ntfs must not take over.
@@ -100,11 +101,14 @@ EOF
 done > /mnt/xfstests/local.config
 cat /mnt/xfstests/local.config
 mark "fstests $TESTS"
-(cd /mnt/xfstests && ./check -R xunit $TESTS) > $W/check.out 2>&1
-echo "check exit status $?"
-cat $W/check.out
-# one line per test and section, from the xunit report of each section
-for s in $SECTIONS; do
+# FSTESTS_REPEAT > 1 reruns the tests to shake out flaky failures
+for r in $(seq 1 "${FSTESTS_REPEAT:-1}"); do
+	[ "${FSTESTS_REPEAT:-1}" = 1 ] || mark "fstests $TESTS run $r"
+	(cd /mnt/xfstests && ./check -R xunit $TESTS) > $W/check.out 2>&1
+	echo "check exit status $?"
+	cat $W/check.out
+	# one line per test and section, from the xunit report of each section
+	for s in $SECTIONS; do
 	s=${s%%:*}
 	python3 - "$W/fstests-results/$s/result.xml" "$s" "${FSTESTS_ALLOW_NOTRUN:-0}" $TESTS <<'EOF'
 import sys
@@ -138,6 +142,7 @@ EOF
 		echo "--- $s generic/$t: diff of the expected output"
 		diff -u /mnt/xfstests/tests/generic/$t.out "$f" | head -30
 	done
+done
 done
 [ "${FSTESTS_VIRTIO_DISKS:-0}" = 1 ] || losetup -d "$tdev" "$sdev"
 dmesg_check
