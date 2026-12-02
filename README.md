@@ -129,6 +129,7 @@ its usage with `--help`.
 | sparse_cu_* | sparse files with unusual compression unit values, including crafted images |
 | slab_cache_names | slab cache names stay unique with both NTFS drivers loaded |
 | fsx_parallel | xfstests' fsx, 4 instances of 40000 operations in parallel on each cluster size, then ntfsck |
+| xfstests_quick | a compact NTFS xfstests regression set for proposed patch series, with `FSTESTS_TESTS` selecting a different set |
 | fstests_batch | the fstests in fstests/patches (generic/816 to 818) with FSTYP=ntfs, one section per cluster size 512, 4096 and 65536; one PASS or FAIL line per test and section, results in fstests-results/ |
 | xfstests_github | the 199 distinct generic tests from the GitHub NTFS test list, on a 4 KiB cluster volume; unsupported tests are reported as SKIP |
 | ntfs3_extent_records, ntfs3_readdir_large | fs/ntfs3: attribute lists and extents, large directories (need fs/ntfs3 built as configured by build_kernel.sh) |
@@ -163,6 +164,10 @@ Set the `xfstests_tests` workflow input to a space-separated list such as
 `generic/001` to select individual cases. Skipped cases are listed in the
 workflow summary; an entirely skipped or incomplete run fails. Locally,
 `FSTESTS_TESTS=generic/001` selects a single case.
+Set `tests` to `xfstests_quick` for the compact proposal-testing selection:
+generic/075, generic/013, generic/344, generic/538 and the NTFS-specific
+generic/816 through generic/818. The same `xfstests_tests` input can replace
+that default selection.
 The guest runs its own udev daemon on a private `/run` so device-mapper
 operations do not wait for the host's udev.
 For `xfstests_github`, the VM attaches two 10 GiB sparse disk images in the

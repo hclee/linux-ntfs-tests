@@ -61,7 +61,7 @@ jobs:
     container:
       image: ${{ matrix.distro == 'arch' && 'archlinux:latest' || '' }}
       options: --device /dev/kvm
-    timeout-minutes: ${{ contains(inputs.tests, 'xfstests_github') && 360 || 120 }}
+    timeout-minutes: ${{ (contains(inputs.tests, 'xfstests_github') || contains(inputs.tests, 'xfstests_quick')) && 360 || 120 }}
     steps:
       - uses: actions/checkout@v7
       - uses: ./.github/actions/kernel
@@ -105,11 +105,13 @@ jobs:
             echo '```'
             cat results.txt
             echo '```'
-            if [ -f repro-out/xfstests_github/shell.log ]; then
+            if [ -f repro-out/xfstests_github/shell.log ] ||
+               [ -f repro-out/xfstests_quick/shell.log ]; then
               echo "xfstests cases (including skipped cases):"
               echo '```'
-              grep -E '^(PASS|FAIL|SKIP): (generic/|fstests ntfs_4k)' \
-                repro-out/xfstests_github/shell.log || true
+              cat repro-out/xfstests_github/shell.log \
+                repro-out/xfstests_quick/shell.log 2>/dev/null |
+                grep -E '^(PASS|FAIL|SKIP): (generic/|fstests ntfs_4k)' || true
               echo '```'
             fi
             echo "Logs: the reproducer-logs-$DISTRO artifact below."

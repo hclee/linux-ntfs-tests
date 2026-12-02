@@ -17,9 +17,10 @@
 # FSTESTS (a built xfstests tree with fstests/patches, for fstests_batch.sh),
 # CLUSTERS (default "512 4096 16384 65536"), DMESG_IGNORE (see guest_lib.sh)
 # and may source guest_lib.sh. FSTESTS_TESTS selects cases for
-# fstests_batch.sh and xfstests_github.sh. GUEST_ENV="VAR=value ..." exports
+# fstests_batch.sh, xfstests_github.sh and xfstests_quick.sh.
+# GUEST_ENV="VAR=value ..." exports
 # more variables to the guest script (e.g. GUEST_ENV="STAGE_CLUSTER=4096").
-# The VM timeout defaults to 2400 seconds, or 18000 for xfstests_github.sh.
+# The VM timeout defaults to 2400 seconds, or 18000 for xfstests runs.
 # Output: WORKDIR/shell.log (bash -x of the guest script), WORKDIR/console.log.
 #
 # Example:
@@ -35,14 +36,15 @@ mkdir -p "$work"
 rm -f "$work/shell.log" "$work/console.log"
 unset FSTESTS_DISKS_DIR
 fstests_virtio_disks=0
-if [ "${script##*/}" = xfstests_github.sh ]; then
+case "${script##*/}" in xfstests_github.sh|xfstests_quick.sh)
 	diskdir=$(mktemp -d "$work/fstests-disks.XXXXXXXX")
 	trap 'rm -f -- "$diskdir/test.img" "$diskdir/scratch.img"; rmdir -- "$diskdir"' EXIT
 	truncate -s 10G "$diskdir/test.img" "$diskdir/scratch.img"
 	export FSTESTS_DISKS_DIR=$diskdir
 	fstests_virtio_disks=1
 	df -h "$diskdir" > "$work/disk-usage.log"
-fi
+	;;
+esac
 cat > "$work/cmds.sh" <<EOT
 export HARNESS=$here
 export NTFSCK=$ntfsck
@@ -67,7 +69,9 @@ else
 	export MODULES="$build/modroot/lib/modules/$(cat "$build/include/config/kernel.release")"
 fi
 timeout=${TIMEOUT:-2400}
-[ "${script##*/}" != xfstests_github.sh ] || timeout=${TIMEOUT:-18000}
+case "${script##*/}" in
+xfstests_github.sh|xfstests_quick.sh) timeout=${TIMEOUT:-18000} ;;
+esac
 SCRIPT="$vm/vm_shell.py" TIMEOUT="$timeout" \
 	"$vm/run_vm.sh" "$work" > "$work/run.out" 2>&1 || true
 if [ "$fstests_virtio_disks" = 1 ]; then
