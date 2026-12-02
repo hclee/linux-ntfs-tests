@@ -1,13 +1,13 @@
 # Per-case xfstests runtime budgets in seconds.
-# Measured on GitHub Ubuntu 24.04 (Actions runs 45916934281 and
-# 46843775721); budget = max(60, ceil(5 * measured)).
+# Measured on GitHub Ubuntu 24.04 (Actions runs 45916934281,
+# 46843775721 and 46854421472); budget = max(60, ceil(5 * max measured)).
 generic/001 60
 generic/002 60
 generic/005 60
 generic/006 60
 generic/007 60
 generic/011 60
-generic/013 60
+generic/013 105
 generic/014 60
 generic/020 60
 generic/023 60
@@ -24,7 +24,7 @@ generic/069 60
 generic/070 60
 generic/071 60
 generic/074 270
-generic/075 60
+generic/075 150
 generic/076 60
 generic/080 60
 generic/084 60
@@ -102,7 +102,7 @@ generic/337 60
 generic/338 60
 generic/339 60
 generic/340 60
-generic/344 60
+generic/344 145
 generic/345 60
 generic/346 60
 generic/354 60
