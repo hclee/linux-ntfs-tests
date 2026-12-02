@@ -168,6 +168,15 @@ Set `tests` to `xfstests_quick` for the compact proposal-testing selection:
 generic/075, generic/013, generic/344, generic/538 and the NTFS-specific
 generic/816 through generic/818, each case run three times. The same
 `xfstests_tests` workflow input can replace that default selection.
+The xunit duration of each completed case is compared with
+`tests/expected/xfstests-times.txt`; the current budgets are the larger of
+60 seconds and five times a measured GitHub runner time. A case over its
+budget is reported as FAIL, so the normal `run_reproducers.sh` result check
+fails the run. Cases absent from the file are not checked, allowing new
+selections to run without inventing a budget. Set
+`FSTESTS_TIME_BUDGETS=/path/to/file` for another `case seconds` file or
+`FSTESTS_NO_TIME_CHECK=1` to disable duration checks (a missing file also
+disables them).
 The guest runs its own udev daemon on a private `/run` so device-mapper
 operations do not wait for the host's udev.
 For `xfstests_github`, the VM attaches two 10 GiB sparse disk images in the

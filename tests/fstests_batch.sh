@@ -9,6 +9,8 @@
 # generic/817 generic/818"), FSTESTS_SECTIONS (section:cluster-size pairs),
 # FSTESTS_ALLOW_NOTRUN (1 to report unsupported tests as SKIP), and
 # FSTESTS_REPEAT (run the tests this many times, default 1).
+# FSTESTS_TIME_BUDGETS names the per-case timing file; missing cases and a
+# missing file disable checks. FSTESTS_NO_TIME_CHECK=1 disables them all.
 # The directory of NTFSCK (ntfsprogs-plus's sbin)
 # goes first in PATH: fstests runs mkfs.ntfs and fsck.ntfs from PATH, and
 # ntfs-3g's mkfs.ntfs must not take over.
@@ -110,32 +112,10 @@ for r in $(seq 1 "${FSTESTS_REPEAT:-1}"); do
 	# one line per test and section, from the xunit report of each section
 	for s in $SECTIONS; do
 	s=${s%%:*}
-	python3 - "$W/fstests-results/$s/result.xml" "$s" "${FSTESTS_ALLOW_NOTRUN:-0}" $TESTS <<'EOF'
-import sys
-import xml.etree.ElementTree as ET
-path, section, allow_notrun, tests = sys.argv[1], sys.argv[2], sys.argv[3] == "1", sys.argv[4:]
-try:
-    cases = {c.get("name"): c for c in ET.parse(path).getroot().iter("testcase")}
-except (OSError, ET.ParseError) as e:
-    cases = {}
-    print(f"FAIL: fstests {section}: no report ({e})")
-skipped = 0
-for t in tests:
-    c = cases.get(t)
-    if c is None:
-        print(f"FAIL: {t} {section}: did not run")
-    elif c.find("skipped") is not None:
-        skipped += 1
-        status = "SKIP" if allow_notrun else "FAIL"
-        print(f"{status}: {t} {section}: not run: {c.find('skipped').get('message', '')}")
-    elif c.find("failure") is not None or c.find("error") is not None:
-        e = c.find("failure") if c.find("failure") is not None else c.find("error")
-        print(f"FAIL: {t} {section}: {e.get('message', '')}")
-    else:
-        print(f"PASS: {t} {section}")
-if allow_notrun and skipped == len(tests):
-    print(f"FAIL: fstests {section}: all tests were skipped")
-EOF
+	budgets=${FSTESTS_TIME_BUDGETS:-$HARNESS/expected/xfstests-times.txt}
+	[ "${FSTESTS_NO_TIME_CHECK:-0}" = 1 ] && budgets=
+	python3 "$HARNESS/fstests_result.py" "$W/fstests-results/$s/result.xml" \
+		"$s" "${FSTESTS_ALLOW_NOTRUN:-0}" "$budgets" $TESTS
 	for f in "$W"/fstests-results/$s/generic/*.out.bad; do
 		[ -f "$f" ] || continue
 		t=${f##*/}; t=${t%.out.bad}
