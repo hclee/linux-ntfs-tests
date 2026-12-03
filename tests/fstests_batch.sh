@@ -9,8 +9,10 @@
 # generic/817 generic/818"), FSTESTS_SECTIONS (section:cluster-size pairs),
 # FSTESTS_ALLOW_NOTRUN (1 to report unsupported tests as SKIP), and
 # FSTESTS_REPEAT (run the tests this many times, default 1).
-# FSTESTS_TIME_BUDGETS names the per-case timing file; missing cases and a
-# missing file disable checks. FSTESTS_NO_TIME_CHECK=1 disables them all.
+# FSTESTS_TIME_BUDGETS names the per-case expected-time file; missing cases
+# and a missing file disable checks. FSTESTS_TIME_WARN_PCT,
+# FSTESTS_TIME_FAIL_PCT and FSTESTS_TIME_FLOOR tune the check.
+# FSTESTS_NO_TIME_CHECK=1 disables it.
 # The directory of NTFSCK (ntfsprogs-plus's sbin)
 # goes first in PATH: fstests runs mkfs.ntfs and fsck.ntfs from PATH, and
 # ntfs-3g's mkfs.ntfs must not take over.

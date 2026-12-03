@@ -42,6 +42,9 @@ on:
         type: choice
         options: [debug, lockdep, fast]
         default: debug
+      guest_env:
+        description: Extra guest variables (e.g. FSTESTS_TIME_WARN_PCT=75)
+        default: ""
 
 permissions:
   contents: read
@@ -82,9 +85,14 @@ jobs:
           FLAVOUR: ${{ inputs.flavour }}
           DISTRO: ${{ matrix.distro }}
           FSTESTS_TESTS: ${{ inputs.xfstests_tests }}
+          GUEST_ENV: ${{ inputs.guest_env }}
         run: |
           export NTFSCK="$RUNNER_TEMP/ntfsprogs-plus-root/sbin/ntfsck"
           export NTFSINFO="$RUNNER_TEMP/ntfsprogs-plus-root/bin/ntfsinfo"
+          export FSTESTS_TIME_CURRENT_TAG
+          FSTESTS_TIME_CURRENT_TAG=$(tests/fstests_newest_tag.sh \
+            "https://git.kernel.org/pub/scm/linux/kernel/git/linkinjeon/ntfs.git" ||
+            true)
           scripts=()
           for t in $TESTS; do scripts+=("${t%.sh}.sh"); done
           rc=0
@@ -101,7 +109,7 @@ jobs:
             echo '```'
             git -C "$RUNNER_TEMP/ntfs" log --format='%h %s' -n 50
             echo '```'
-            echo "Results (pass and fail counts, run time, first FAIL line):"
+            echo "Results (pass, fail and warn counts, run time, first FAIL line):"
             echo '```'
             cat results.txt
             echo '```'
@@ -111,7 +119,7 @@ jobs:
               echo '```'
               cat repro-out/xfstests_github/shell.log \
                 repro-out/xfstests_quick/shell.log 2>/dev/null |
-                grep -E '^(PASS|FAIL|SKIP): (generic/|fstests ntfs_4k)' || true
+                grep -E '^(PASS|FAIL|SKIP|WARN): (generic/|fstests )' || true
               echo '```'
             fi
             echo "Logs: the reproducer-logs-$DISTRO artifact below."

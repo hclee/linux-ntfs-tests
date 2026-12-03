@@ -1,0 +1,2 @@
+WARN: generic/change ntfs_4k: took 22s > expected 10s (+120%)
+PASS: generic/change ntfs_4k: took 22s (expected 10s, warn 20s, fail 20s)

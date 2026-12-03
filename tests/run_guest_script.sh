@@ -18,7 +18,7 @@
 # CLUSTERS (default "512 4096 16384 65536"), DMESG_IGNORE (see guest_lib.sh)
 # and may source guest_lib.sh. FSTESTS_TESTS selects cases for
 # fstests_batch.sh, xfstests_github.sh and xfstests_quick.sh.
-# FSTESTS_TIME_BUDGETS and FSTESTS_NO_TIME_CHECK control their time checks.
+# FSTESTS_TIME_* and FSTESTS_NO_TIME_CHECK control their time checks.
 # GUEST_ENV="VAR=value ..." exports
 # more variables to the guest script (e.g. GUEST_ENV="STAGE_CLUSTER=4096").
 # The VM timeout defaults to 2400 seconds, or 18000 for xfstests runs.
@@ -56,6 +56,10 @@ export FSTESTS=${FSTESTS:-}
 export FSTESTS_TESTS="${FSTESTS_TESTS:-}"
 export FSTESTS_TIME_BUDGETS="${FSTESTS_TIME_BUDGETS:-}"
 export FSTESTS_NO_TIME_CHECK="${FSTESTS_NO_TIME_CHECK:-0}"
+export FSTESTS_TIME_WARN_PCT="${FSTESTS_TIME_WARN_PCT:-50}"
+export FSTESTS_TIME_FAIL_PCT="${FSTESTS_TIME_FAIL_PCT:-100}"
+export FSTESTS_TIME_FLOOR="${FSTESTS_TIME_FLOOR:-5}"
+export FSTESTS_TIME_CURRENT_TAG="${FSTESTS_TIME_CURRENT_TAG:-}"
 export FSTESTS_VIRTIO_DISKS=$fstests_virtio_disks
 export CLUSTERS="${CLUSTERS:-512 4096 16384 65536}"
 export DMESG_IGNORE="${DMESG_IGNORE:-}"
@@ -81,5 +85,5 @@ if [ "$fstests_virtio_disks" = 1 ]; then
 	du -h "$diskdir/test.img" "$diskdir/scratch.img" >> "$work/disk-usage.log"
 	df -h "$diskdir" >> "$work/disk-usage.log"
 fi
-grep -E "^(FAIL|PASS|### done)" "$work/shell.log" || true
+grep -E "^(FAIL|WARN|PASS|### done)" "$work/shell.log" || true
 grep -cE "^FAIL" "$work/shell.log" >/dev/null && exit 1 || exit 0

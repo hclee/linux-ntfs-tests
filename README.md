@@ -169,14 +169,64 @@ generic/075, generic/013, generic/344, generic/538 and the NTFS-specific
 generic/816 through generic/818, each case run three times. The same
 `xfstests_tests` workflow input can replace that default selection.
 The xunit duration of each completed case is compared with
-`tests/expected/xfstests-times.txt`; the current budgets are the larger of
-60 seconds and five times a measured GitHub runner time. A case over its
-budget is reported as FAIL, so the normal `run_reproducers.sh` result check
-fails the run. Cases absent from the file are not checked, allowing new
-selections to run without inventing a budget. Set
-`FSTESTS_TIME_BUDGETS=/path/to/file` for another `case seconds` file or
+`tests/expected/xfstests-times.txt`. The file is the median measurement from
+one or more full runs on the newest exact
+`ntfs-for-<kernel-version>-rc<number>` tag (release variants such as `-part2`
+do not match). The header names that tag and the source Actions runs. The
+rolling file is deliberately used instead of per-tag files: only the latest
+reference is authoritative, while stale files are easy to identify. The
+workflow prints a WARN (without failing) when the header tag is no longer the
+newest tag.
+
+By default a case at least 50% over expected prints a WARN and still passes;
+at least 100% over expected prints a WARN and FAIL, and therefore fails the
+run. Repeated medium cases stayed within 0--2 seconds (for example, 075 was
+26--28 or 8 seconds, 013 was 20--21 or 8--9, and 344 was 28--29 or 5--6);
+therefore 50% provides WARN headroom above ordinary repeat noise and 100%
+requires a clear factor-of-two slowdown to fail. The 1--6 second cases varied
+by 200--600%, so expected durations below the 5 second floor are not compared.
+Set
+`FSTESTS_TIME_WARN_PCT`, `FSTESTS_TIME_FAIL_PCT` and
+`FSTESTS_TIME_FLOOR` to override the defaults. Cases absent from the file are
+not checked, allowing new selections to run without inventing a reference.
+Set `FSTESTS_TIME_BUDGETS=/path/to/file` for another expected-time file or
 `FSTESTS_NO_TIME_CHECK=1` to disable duration checks (a missing file also
-disables them).
+disables them). The `guest_env` workflow input passes any of these variables
+to the VM.
+
+Refresh the file after an rc tag appears by selecting the exact newest tag and
+running both the full selection (for all generic cases) and the quick
+selection (for repeated timing of the seven proposal cases):
+
+```bash
+tag=$(tests/fstests_newest_tag.sh)
+gh workflow run test-kernel.yml -R hclee/linux-ntfs-tests --ref master \
+  -f ref="$tag" -f tests=xfstests_github \
+  -f distro=ubuntu-24.04 -f flavour=lockdep
+gh workflow run test-kernel.yml -R hclee/linux-ntfs-tests --ref master \
+  -f ref="$tag" -f tests=xfstests_quick \
+  -f distro=ubuntu-24.04 -f flavour=lockdep
+```
+
+After both runs succeed, generate the rolling file from their artifact logs:
+
+```bash
+tests/fstests_times.py refresh \
+  --tag "$tag" --runs FULL_RUN_ID QUICK_RUN_ID \
+  --expected tests/expected/xfstests-times.txt
+```
+
+Review a patch series by comparing completed Actions results with that
+reference. A change is reported only when the median differs by at least the
+larger of 10 seconds or 50%, and at least two samples cross the same threshold:
+
+```bash
+tests/fstests_times.py report --runs RUN_ID [RUN_ID ...] \
+  --expected tests/expected/xfstests-times.txt
+```
+
+The report is sorted by percentage impact and includes the delta and source
+run IDs. `--pct`, `--floor` and `--repeat-count` tune the report's noise rule.
 The guest runs its own udev daemon on a private `/run` so device-mapper
 operations do not wait for the host's udev.
 For `xfstests_github`, the VM attaches two 10 GiB sparse disk images in the

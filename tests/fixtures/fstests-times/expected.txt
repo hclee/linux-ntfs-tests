@@ -1,0 +1,7 @@
+# reference-tag: ntfs-for-7.4-rc5
+generic/within 20
+generic/warning 20
+generic/failing 20
+generic/fast 4
+generic/invalid 20
+generic/change 10

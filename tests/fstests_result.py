@@ -4,10 +4,11 @@
 
     fstests_result.py REPORT SECTION ALLOW_NOTRUN BUDGETS TEST...
 
-BUDGETS is a "case seconds" file.  An empty or missing file disables time
-checks; cases absent from the file are not checked.
+BUDGETS is a "case expected-seconds" file.  An empty or missing file disables
+time checks; cases absent from the file are not checked.
 """
 import math
+import os
 import sys
 import xml.etree.ElementTree as ET
 
@@ -21,10 +22,13 @@ budget_path = sys.argv[4]
 tests = sys.argv[5:]
 
 budgets = {}
+reference_tag = ""
 if budget_path:
     try:
         with open(budget_path) as f:
             for number, line in enumerate(f, 1):
+                if line.startswith("# reference-tag: "):
+                    reference_tag = line.split(":", 1)[1].strip()
                 fields = line.split("#", 1)[0].split()
                 if not fields:
                     continue
@@ -41,6 +45,25 @@ if budget_path:
                 budgets[fields[0]] = value
     except OSError:
         pass
+
+current_tag = os.environ.get("FSTESTS_TIME_CURRENT_TAG", "")
+if reference_tag and current_tag and reference_tag != current_tag:
+    print(f"WARN: fstests timing reference: expected from {reference_tag}, "
+          f"newest tag is {current_tag}; timing checks still use the file")
+
+try:
+    warn_pct = float(os.environ.get("FSTESTS_TIME_WARN_PCT", "50"))
+    fail_pct = float(os.environ.get("FSTESTS_TIME_FAIL_PCT", "100"))
+    floor = float(os.environ.get("FSTESTS_TIME_FLOOR", "5"))
+except ValueError:
+    warn_pct = fail_pct = floor = math.nan
+if (not math.isfinite(warn_pct) or not math.isfinite(fail_pct) or
+    not math.isfinite(floor) or warn_pct < 0 or
+    fail_pct < warn_pct or floor < 0):
+    print("FAIL: fstests timing configuration: expected finite "
+          "non-negative percentages with FSTESTS_TIME_WARN_PCT <= "
+          "FSTESTS_TIME_FAIL_PCT, and non-negative FSTESTS_TIME_FLOOR")
+    warn_pct = fail_pct = floor = math.nan
 
 try:
     cases = {c.get("name"): c for c in ET.parse(path).getroot().iter("testcase")}
@@ -66,12 +89,28 @@ for test in tests:
             elapsed = float(case.get("time"))
         except (TypeError, ValueError):
             elapsed = math.nan
-        budget = budgets.get(test)
+        expected = budgets.get(test)
         if not math.isfinite(elapsed):
             status, detail = "FAIL", "invalid xunit time"
-        elif budget is not None and elapsed > budget:
-            status = "FAIL"
-            detail = f"took {elapsed:g}s > budget {budget:g}s"
+        elif expected is not None and expected < floor:
+            status = "PASS"
+            detail = (f"took {elapsed:g}s (timing check skipped: expected "
+                      f"{expected:g}s < floor {floor:g}s)")
+        elif expected is not None:
+            warn_limit = expected * (1 + warn_pct / 100)
+            fail_limit = expected * (1 + fail_pct / 100)
+            if elapsed >= warn_limit:
+                increase = 100 * (elapsed / expected - 1) if expected else math.inf
+                print(f"WARN: {test} {section}: took {elapsed:g}s > expected "
+                      f"{expected:g}s (+{increase:g}%)")
+            if elapsed >= fail_limit:
+                status = "FAIL"
+                detail = (f"runtime exceeded expected {expected:g}s by "
+                          f"{fail_pct:g}% (limit {fail_limit:g}s)")
+            else:
+                status = "PASS"
+                detail = (f"took {elapsed:g}s (expected {expected:g}s, "
+                          f"warn {warn_limit:g}s, fail {fail_limit:g}s)")
         else:
             status, detail = "PASS", f"took {elapsed:g}s"
         print(f"{status}: {test} {section}: {detail}")
