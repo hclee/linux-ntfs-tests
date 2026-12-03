@@ -53,7 +53,7 @@ if reference_tag and current_tag and reference_tag != current_tag:
 
 try:
     warn_pct = float(os.environ.get("FSTESTS_TIME_WARN_PCT", "50"))
-    fail_pct = float(os.environ.get("FSTESTS_TIME_FAIL_PCT", "100"))
+    fail_pct = float(os.environ.get("FSTESTS_TIME_FAIL_PCT", "75"))
     floor = float(os.environ.get("FSTESTS_TIME_FLOOR", "5"))
 except ValueError:
     warn_pct = fail_pct = floor = math.nan

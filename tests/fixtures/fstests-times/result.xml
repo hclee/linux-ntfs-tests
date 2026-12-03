@@ -3,7 +3,7 @@
   <testsuite name="xfstests" tests="5">
     <testcase name="generic/within" time="29"/>
     <testcase name="generic/warning" time="30"/>
-    <testcase name="generic/failing" time="40"/>
+    <testcase name="generic/failing" time="35"/>
     <testcase name="generic/fast" time="100"/>
     <testcase name="generic/invalid" time="NaN"/>
   </testsuite>

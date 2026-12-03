@@ -179,15 +179,16 @@ workflow prints a WARN (without failing) when the header tag is no longer the
 newest tag.
 
 By default a case at least 50% over expected prints a WARN and still passes;
-at least 100% over expected prints a WARN and FAIL, and therefore fails the
+at least 75% over expected prints a WARN and FAIL, and therefore fails the
 run. A threshold review using the full and three quick rc5 measurements plus
-the patched runs 46867284247 and 47006587879 kept those values. The per-case
+the patched runs 46867284247 and 47006587879 kept WARN at 50% and tightened
+FAIL from 100% to 75%. The per-case
 rc5 medians are 8 seconds for 075, 8 for 013 and 4 for 344. Normal same-content
 samples reached +50% (075 at 12 seconds and 344 at 6 seconds), so lowering the
-WARN percentage would warn on known normal runs. The 100% FAIL threshold still
-separates those runs from older 26--30 second 075 and 28--29 second 344
-observations by a large margin. The 1--6 second cases varied by 100% or more,
-so expected durations below the 5 second floor are not compared.
+WARN percentage would warn on known normal runs. FAIL at 75% keeps a 25-point
+margin over those normal samples while still detecting the older 26--30 second
+075 and 28--29 second 344 observations. The 1--6 second cases varied by 100%
+or more, so expected durations below the 5 second floor are not compared.
 Set
 `FSTESTS_TIME_WARN_PCT`, `FSTESTS_TIME_FAIL_PCT` and
 `FSTESTS_TIME_FLOOR` to override the defaults. Cases absent from the file are
