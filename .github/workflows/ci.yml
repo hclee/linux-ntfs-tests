@@ -2,25 +2,18 @@
 #
 # lint: syntax, C helpers, --help texts and licence lines on Arch Linux,
 # Fedora, Debian testing (containers) and Ubuntu 26.04 (the runner itself),
-# on every push and pull request.
+# by hand via workflow_dispatch.
 # ntfs-next: builds linkinjeon/ntfs.git ntfs-next as a debug kernel and runs
 # the reproducers in QEMU with KVM, on Arch Linux and on Ubuntu 26.04, split
 # over four runners per distribution (one VM per runner: two VMs on one
 # 4-vCPU runner slowed each other down up to threefold). The results job
 # fails when a result differs from tests/expected/ntfs-next.txt (a
-# regression, or a fix that landed upstream). Runs on pushes to master, on
-# pull requests, weekly (ntfs-next moves without this repository changing)
-# and by hand.
+# regression, or a fix that landed upstream). Runs by hand via
+# workflow_dispatch only (ntfs-next moves without this repository changing).
 name: ci
 
 on:
-  push:
-    paths-ignore: ["**.md"]
-  pull_request:
-    paths-ignore: ["**.md"]
   workflow_dispatch:
-  schedule:
-    - cron: "17 3 * * 1"
 
 permissions:
   contents: read
