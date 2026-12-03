@@ -180,11 +180,14 @@ newest tag.
 
 By default a case at least 50% over expected prints a WARN and still passes;
 at least 100% over expected prints a WARN and FAIL, and therefore fails the
-run. Repeated medium cases stayed within 0--2 seconds (for example, 075 was
-26--28 or 8 seconds, 013 was 20--21 or 8--9, and 344 was 28--29 or 5--6);
-therefore 50% provides WARN headroom above ordinary repeat noise and 100%
-requires a clear factor-of-two slowdown to fail. The 1--6 second cases varied
-by 200--600%, so expected durations below the 5 second floor are not compared.
+run. A threshold review using the full and three quick rc5 measurements plus
+the patched runs 46867284247 and 47006587879 kept those values. The per-case
+rc5 medians are 8 seconds for 075, 8 for 013 and 4 for 344. Normal same-content
+samples reached +50% (075 at 12 seconds and 344 at 6 seconds), so lowering the
+WARN percentage would warn on known normal runs. The 100% FAIL threshold still
+separates those runs from older 26--30 second 075 and 28--29 second 344
+observations by a large margin. The 1--6 second cases varied by 100% or more,
+so expected durations below the 5 second floor are not compared.
 Set
 `FSTESTS_TIME_WARN_PCT`, `FSTESTS_TIME_FAIL_PCT` and
 `FSTESTS_TIME_FLOOR` to override the defaults. Cases absent from the file are
@@ -195,8 +198,7 @@ disables them). The `guest_env` workflow input passes any of these variables
 to the VM.
 
 Refresh the file after an rc tag appears by selecting the exact newest tag and
-running both the full selection (for all generic cases) and the quick
-selection (for repeated timing of the seven proposal cases):
+running the full selection plus at least three quick selections:
 
 ```bash
 tag=$(tests/fstests_newest_tag.sh)
@@ -206,6 +208,8 @@ gh workflow run test-kernel.yml -R hclee/linux-ntfs-tests --ref master \
 gh workflow run test-kernel.yml -R hclee/linux-ntfs-tests --ref master \
   -f ref="$tag" -f tests=xfstests_quick \
   -f distro=ubuntu-24.04 -f flavour=lockdep
+# Dispatch two more identical quick runs, waiting at least 70 seconds
+# between dispatches.
 ```
 
 After both runs finish, generate the rolling file from their artifact logs.
@@ -214,9 +218,14 @@ even if the overall run failed for an unrelated kernel-content reason:
 
 ```bash
 tests/fstests_times.py refresh \
-  --tag "$tag" --runs FULL_RUN_ID QUICK_RUN_ID \
+  --tag "$tag" --runs FULL_RUN_ID QUICK_RUN_ID QUICK_RUN_ID QUICK_RUN_ID \
   --expected tests/expected/xfstests-times.txt
 ```
+
+The refresh command uses the per-case median across every completed sample;
+failed and skipped cases do not enter the baseline. A single rolling file is
+used so a newer reference cannot accidentally leave per-tag files competing
+for selection.
 
 Review a patch series by comparing completed Actions results with that
 reference. A change is reported only when the median differs by at least the

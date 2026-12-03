@@ -1,17 +1,16 @@
 # Per-case expected xfstests runtime in seconds.
 # reference-tag: ntfs-for-7.4-rc5
-# Source Actions runs: 46996520599 46996252168
-# Measured median from completed cases on the reference tag.
-# Cases with no completed timing are intentionally absent.
-# generic/816-818 failed on the rc5 tag kernel (output mismatch), so timing
-# measurements from those failed cases are intentionally excluded.
+# Source Actions runs: 46996520599 46996252168 47013663755 47013841885
+# Median of one full run and three repeated quick runs on the reference tag.
+# Failed, skipped and otherwise incomplete cases are intentionally absent.
+# generic/210, 465, 634 and 816-818 failed on rc5 and are intentionally absent.
 generic/001 8
 generic/002 1
 generic/005 1
 generic/006 2
 generic/007 4
 generic/011 2
-generic/013 9
+generic/013 8
 generic/014 1
 generic/020 1
 generic/023 1
@@ -63,7 +62,6 @@ generic/192 6
 generic/198 1
 generic/207 1
 generic/209 31
-generic/210 1
 generic/211 1
 generic/212 0
 generic/213 0
@@ -98,7 +96,7 @@ generic/337 1
 generic/338 1
 generic/339 2
 generic/340 2
-generic/344 5
+generic/344 4
 generic/345 3
 generic/346 2
 generic/354 3
@@ -133,7 +131,6 @@ generic/451 30
 generic/452 0
 generic/460 6
 generic/464 100
-generic/465 4
 generic/467 1
 generic/477 0
 generic/478 11
@@ -164,7 +161,6 @@ generic/617 3
 generic/618 1
 generic/619 17
 generic/632 0
-generic/634 1
 generic/636 2
 generic/637 1
 generic/638 0

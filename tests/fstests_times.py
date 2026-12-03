@@ -157,7 +157,8 @@ def refresh(args):
         "# Per-case expected xfstests runtime in seconds.",
         f"# reference-tag: {args.tag}",
         "# Source Actions runs: " + " ".join(run_ids),
-        "# Measured median from completed cases on the reference tag.",
+        "# Per-case median of completed reference-tag samples (full + quick "
+        "runs preferred).",
         "# Failed, skipped and otherwise incomplete cases are intentionally absent.",
     ]
     lines.extend(f"{case} {statistics.median(values):g}"
