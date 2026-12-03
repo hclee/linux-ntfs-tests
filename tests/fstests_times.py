@@ -158,7 +158,7 @@ def refresh(args):
         f"# reference-tag: {args.tag}",
         "# Source Actions runs: " + " ".join(run_ids),
         "# Measured median from completed cases on the reference tag.",
-        "# Cases with no completed timing are intentionally absent.",
+        "# Failed, skipped and otherwise incomplete cases are intentionally absent.",
     ]
     lines.extend(f"{case} {statistics.median(values):g}"
                  for case, values in sorted(samples.items()))

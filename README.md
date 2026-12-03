@@ -208,7 +208,9 @@ gh workflow run test-kernel.yml -R hclee/linux-ntfs-tests --ref master \
   -f distro=ubuntu-24.04 -f flavour=lockdep
 ```
 
-After both runs succeed, generate the rolling file from their artifact logs:
+After both runs finish, generate the rolling file from their artifact logs.
+Completed cases contribute timings; failed or skipped cases remain absent,
+even if the overall run failed for an unrelated kernel-content reason:
 
 ```bash
 tests/fstests_times.py refresh \
