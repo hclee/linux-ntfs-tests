@@ -124,17 +124,15 @@ jobs:
             echo '```'
             cat results.txt
             echo '```'
-            if [ -f repro-out/xfstests_github/shell.log ] ||
-               [ -f repro-out/xfstests_quick/shell.log ]; then
-              echo "xfstests cases (including skipped cases):"
-              echo '```'
-              cat repro-out/xfstests_github/shell.log \
-                repro-out/xfstests_quick/shell.log 2>/dev/null |
-                grep -E '^(PASS|FAIL|SKIP|WARN): (generic/|fstests )' || true
-              echo '```'
-            fi
             echo "Logs: the reproducer-logs-$DISTRO artifact below."
           } | tee -a "$GITHUB_STEP_SUMMARY"  # the summary page and the log
+          if [ -f repro-out/xfstests_github/shell.log ] ||
+             [ -f repro-out/xfstests_quick/shell.log ]; then
+            echo "xfstests cases (including skipped cases):"
+            cat repro-out/xfstests_github/shell.log \
+              repro-out/xfstests_quick/shell.log 2>/dev/null |
+              grep -E '^(PASS|FAIL|SKIP|WARN): (generic/|fstests )' || true
+          fi
           exit $rc
       - name: Logs
         if: always()
