@@ -3,6 +3,8 @@
 # Source Actions runs: 46996520599 46996252168
 # Measured median from completed cases on the reference tag.
 # Cases with no completed timing are intentionally absent.
+# generic/816-818 failed on the rc5 tag kernel (output mismatch), so timing
+# measurements from those failed cases are intentionally excluded.
 generic/001 8
 generic/002 1
 generic/005 1
@@ -175,6 +177,3 @@ generic/676 2
 generic/678 0
 generic/694 1
 generic/701 0
-generic/816 1
-generic/817 2
-generic/818 1

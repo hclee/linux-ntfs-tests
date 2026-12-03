@@ -56,19 +56,21 @@ def read_expected(path):
     return tag, expected
 
 
-def parse_xml(path):
+def parse_xml(path, include_failed):
     samples = {}
     for case in ET.parse(path).getroot().iter("testcase"):
         try:
             elapsed = float(case.get("time"))
         except (TypeError, ValueError):
             continue
-        if math.isfinite(elapsed) and case.find("skipped") is None:
+        if (math.isfinite(elapsed) and case.find("skipped") is None and
+            (include_failed or case.find("failure") is None and
+             case.find("error") is None)):
             samples.setdefault(case.get("name"), []).append(elapsed)
     return samples
 
 
-def parse_logs(directory):
+def parse_logs(directory, include_failed=True):
     samples = defaultdict(list)
     previous = None
     for path in sorted(Path(directory).rglob("shell.log")):
@@ -83,7 +85,7 @@ def parse_logs(directory):
             samples[match[2]].append(item[1])
             previous = item
     for path in sorted(Path(directory).rglob("result.xml")):
-        for case, values in parse_xml(path).items():
+        for case, values in parse_xml(path, include_failed).items():
             if case not in samples:
                 samples[case].extend(values)
     return dict(samples)
@@ -147,7 +149,7 @@ def refresh(args):
     run_ids = []
     for run, directory in inputs(args):
         run_ids.append(run)
-        for case, values in parse_logs(directory).items():
+        for case, values in parse_logs(directory, include_failed=False).items():
             samples[case].extend(values)
     if not samples:
         raise ValueError("no xfstests times found")
