@@ -238,6 +238,12 @@ tests/fstests_times.py report --runs RUN_ID [RUN_ID ...] \
 
 The report is sorted by percentage impact and includes the delta and source
 run IDs. `--pct`, `--floor` and `--repeat-count` tune the report's noise rule.
+The regular job log remains the source of complete per-case timings. The
+Actions run page emits only warning annotations and, only when warnings
+exist, a compact warning-only summary; it does not duplicate PASS, FAIL or the
+full table. The cross-run report stays local because adding `actions:read`
+API traffic to every test job would add workflow complexity without improving
+the per-run result.
 The guest runs its own udev daemon on a private `/run` so device-mapper
 operations do not wait for the host's udev.
 For `xfstests_github`, the VM attaches two 10 GiB sparse disk images in the

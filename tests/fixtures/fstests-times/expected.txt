@@ -5,3 +5,5 @@ generic/failing 20
 generic/fast 4
 generic/invalid 20
 generic/change 10
+generic/075 8
+generic/538 1

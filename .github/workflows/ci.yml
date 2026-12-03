@@ -39,7 +39,9 @@ env:
     for f in vm/build_kernel.sh vm/run_vm.sh vm/check_patches.sh vm/kill_vm.sh \
              vm/apply_patches.sh \
              tests/run_reproducers.sh tests/run_guest_script.sh tests/run_kernel_tests.sh \
-             tests/compare_results.py tests/set_init_size.py tests/verify_tree.py; do
+             tests/compare_results.py tests/set_init_size.py tests/verify_tree.py \
+             tests/fstests_summary.py tests/fstests_times.py \
+             tests/fstests_newest_tag.sh; do
       "$f" --help > /dev/null
     done
     missing=$(grep -L "SPDX-License-Identifier: GPL-2.0-or-later" \

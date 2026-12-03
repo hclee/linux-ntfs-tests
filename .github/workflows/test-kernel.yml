@@ -98,6 +98,17 @@ jobs:
           rc=0
           tests/run_reproducers.sh "$RUNNER_TEMP/build" repro-out "${scripts[@]}" |
             tee results.txt || rc=$?
+          if [ -n "${GITHUB_STEP_SUMMARY:-}" ]; then
+            for log in repro-out/xfstests_github/shell.log \
+                       repro-out/xfstests_quick/shell.log; do
+              [ -f "$log" ] || continue
+              tests/fstests_summary.py \
+                tests/expected/xfstests-times.txt "$log" \
+                >> "$GITHUB_STEP_SUMMARY"
+              tests/fstests_summary.py --annotations \
+                tests/expected/xfstests-times.txt "$log"
+            done
+          fi
           verdict="every test passed"
           [ $rc = 0 ] || verdict="some tests failed (or did not finish)"
           {

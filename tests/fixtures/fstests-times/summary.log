@@ -1,0 +1,4 @@
+WARN: generic/075 ntfs_4k: took 12s > expected 8s (+50%)
+PASS: generic/075 ntfs_4k: took 12s (expected 8s, warn 12s, fail 16s)
+PASS: generic/075 ntfs_4k: took 10s (expected 8s, warn 12s, fail 16s)
+PASS: generic/538 ntfs_4k: took 1s (timing check skipped: expected 1s < floor 5s)

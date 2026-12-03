@@ -69,5 +69,25 @@ class ReportTests(unittest.TestCase):
         self.assertNotIn("generic/within", output)
 
 
+class SummaryTests(unittest.TestCase):
+    def test_markdown_summary_and_warning_annotation(self):
+        command = [sys.executable, str(HERE / "fstests_summary.py"),
+                   str(FIXTURES / "expected.txt"),
+                   str(FIXTURES / "summary.log")]
+        summary = subprocess.run(
+            command, text=True, capture_output=True, check=True).stdout
+        self.assertIn("### xfstests timing warnings", summary)
+        self.assertIn("`generic/075` `ntfs_4k`", summary)
+        self.assertIn("12s, 10s", summary)
+        self.assertNotIn("generic/538", summary)
+        annotation = subprocess.run(
+            [sys.executable, str(HERE / "fstests_summary.py"), "--annotations",
+             str(FIXTURES / "expected.txt"),
+             str(FIXTURES / "summary.log")],
+            text=True, capture_output=True, check=True).stdout
+        self.assertIn("::warning title=xfstests runtime::", annotation)
+        self.assertIn("generic/075 ntfs_4k", annotation)
+
+
 if __name__ == "__main__":
     unittest.main()
